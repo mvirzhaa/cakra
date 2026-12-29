@@ -1,0 +1,6 @@
+<%- include('../partials/head') %>
+<h1>QR Check Point</h1><p class="muted">Cetak (Ctrl+P) lalu tempel di titik masing-masing. QR ini tetap (tidak berganti) dan hanya untuk check point, bukan presensi.</p>
+<div class="grid"><% items.forEach(i => { %><div class="card" style="text-align:center;break-inside:avoid"><h2 style="margin-top:0"><%= i.c.name %></h2><p class="muted"><%= i.c.site_name %> · <%= i.c.code %></p>
+<img src="<%= i.img %>" alt="QR <%= i.c.code %>" style="max-width:260px"><p><code><%= i.token %></code></p></div><% }) %>
+<% if (!items.length) { %><p class="muted">Tidak ada check point aktif.</p><% } %></div>
+<%- include('../partials/foot') %>

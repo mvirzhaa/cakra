@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<h1>Laporan</h1>
+<div class="grid"><% Object.entries(KINDS).forEach(([k, v]) => { %>
+<form class="card" method="get" action="<%= base %>/admin/laporan/<%= k %>"><h2 style="margin-top:0"><%= v.label %></h2>
+<% if (v.period) { %><label>Periode (bulan)<input type="month" name="bulan" value="<%= per.key %>"></label><% } %>
+<% if (v.year) { %><label>Tahun<input type="number" name="tahun" value="<%= year %>"></label><% } %>
+<% if (v.site && me.role !== 'danru') { %><label>Lokasi<select name="site"><option value="">Semua</option><% sites.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></label><% } %>
+<button class="btn primary">Tampilkan</button> <button class="btn" name="format" value="xlsx">Excel</button></form><% }) %></div>
+<%- include('../partials/foot') %>

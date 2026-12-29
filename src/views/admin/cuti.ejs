@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1>Pengajuan cuti</h1>
+<p class="bar"><% [['pending', 'Menunggu'], ['approved', 'Disetujui'], ['rejected', 'Ditolak'], ['cancelled', 'Dibatalkan']].forEach(([k, v]) => { %><a class="btn <%= st === k ? 'primary' : '' %>" href="?status=<%= k %>"><%= v %></a><% }) %></p>
+<div class="tw"><table><thead><tr><th>Pegawai</th><th>Lokasi</th><th>Jenis</th><th>Tanggal</th><th>Hari</th><th>Alasan</th><th></th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.full_name %><br><small class="muted"><%= r.nik %></small></td><td><%= r.site_name %></td><td><%= r.type_name %></td><td><%= U.dmy(r.start_date) %> – <%= U.dmy(r.end_date) %></td><td><%= r.days %></td><td><%= r.reason %> <small class="muted"><%= r.review_note %></small></td>
+<td><% if (r.status === 'pending') { %><form method="post" action="<%= base %>/admin/cuti/<%= r.id %>/putusan" class="bar" style="margin:0;flex-wrap:nowrap"><input type="hidden" name="_csrf" value="<%= csrf %>"><input name="note" placeholder="catatan" style="width:110px"><button class="btn sm ok" name="aksi" value="setuju">Setuju</button><button class="btn sm danger" name="aksi" value="tolak">Tolak</button></form><% } %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="7" class="muted">Tidak ada data.</td></tr><% } %></tbody></table></div>
+<% if (canWrite) { %><h2>Jenis cuti & kebijakan</h2>
+<div class="tw" data-nodt><table><thead><tr><th>Nama</th><th>Jatah/tahun (kosong = tanpa batas)</th><th>Dibayar</th><th>Min. masa kerja (bln)</th><th>Aktif</th><th></th></tr></thead><tbody>
+<% types.concat([{ id: '', name: '', annual_quota: null, paid: true, min_tenure_months: 0, active: true }]).forEach((t, i) => { const f = 'ft' + i; %><tr><td><form id="<%= f %>" method="post" action="<%= base %>/admin/cuti/jenis"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= t.id %>"></form><input form="<%= f %>" name="name" value="<%= t.name %>" required></td>
+<td><input form="<%= f %>" name="annual_quota" value="<%= t.annual_quota ?? '' %>" size="4"></td><td><input form="<%= f %>" type="checkbox" name="paid" value="1" <%= t.paid ? 'checked' : '' %>></td><td><input form="<%= f %>" name="min_tenure_months" value="<%= t.min_tenure_months %>" size="3"></td>
+<td><input form="<%= f %>" type="checkbox" name="active" value="1" <%= t.active ? 'checked' : '' %>></td><td><button form="<%= f %>" class="btn sm"><%= t.id ? 'Simpan' : 'Tambah' %></button></td></tr><% }) %></tbody></table></div><% } %>
+<%- include('../partials/foot') %>

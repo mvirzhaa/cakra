@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<h1>Check Point</h1>
+<div class="card scanner">
+  <p class="muted">Pindai QR check point yang tertempel di titik patroli untuk menyatakan Anda sudah melewati titik tersebut. Ini berbeda dari QR presensi.</p>
+  <div id="result" class="flash" hidden></div>
+  <video id="video" playsinline muted></video><canvas id="canvas" hidden></canvas>
+  <p><button id="start" class="btn primary big-btn" data-endpoint="<%= base %>/saya/checkpoint/scan">Aktifkan kamera</button></p>
+  <details><summary>Kamera tidak bisa dipakai? Masukkan kode manual</summary>
+    <form id="manual" style="margin-top:8px"><label>Kode di bawah QR check point<input id="code" placeholder="CAKRA-CP.1.xxxxxxxx"></label><button class="btn">Kirim</button></form></details>
+</div>
+<h2>Riwayat scan saya</h2>
+<div class="tw"><table><thead><tr><th>Waktu</th><th>Lokasi</th><th>Check point</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.dmy(U.fmt(new Date(r.scanned_at))) %> <%= U.timeStr(r.scanned_at) %></td><td><%= r.site_name %></td><td><%= r.code %> · <%= r.name %></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

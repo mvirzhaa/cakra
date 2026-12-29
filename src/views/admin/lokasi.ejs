@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<h1>Lokasi / Klien</h1>
+<% if (canWrite) { %><p><a class="btn primary" href="<%= base %>/admin/lokasi/baru">+ Lokasi</a></p><% } %>
+<div class="tw"><table><thead><tr><th>Kode</th><th>Nama</th><th>Wilayah</th><th>Cabang</th><th class="r">Upah standar</th><th class="r">Pegawai</th><th>Geofence</th><th></th></tr></thead><tbody>
+<% rows.forEach(s => { %><tr><td><%= s.code %></td><td><%= s.name %> <% if (!s.active) { %><span class="tag err">nonaktif</span><% } %></td><td><%= s.region %></td><td><%= s.branch_name || '—' %></td><td class="r"><%= U.idr(s.base_wage) %></td><td class="r"><%= s.n %></td>
+<td><%= s.lat != null && s.radius_m ? s.radius_m + ' m' : '—' %></td><td><a class="btn sm" href="<%= base %>/admin/lokasi/<%= s.id %>/qr">Tampilkan QR</a> <% if (canWrite) { %><a class="btn sm" href="<%= base %>/admin/lokasi/<%= s.id %>">Ubah</a><% } %></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

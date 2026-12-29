@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<h1>Lembur / BKO</h1>
+<div class="card"><h2 style="margin-top:0">Ajukan lembur</h2>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="<%= base %>/saya/lembur"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Tanggal<input type="date" name="work_date" required></label><label>Dari jam<input type="time" name="start_time" required></label><label>Sampai jam<input type="time" name="end_time" required></label></div>
+<label>Keterangan<input name="reason" maxlength="300" placeholder="mis. BKO menggantikan anggota yang sakit"></label><button class="btn primary">Kirim</button></form></div>
+<div class="tw"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.dmy(r.work_date) %></td><td><%= r.kind %></td><td><%= r.start_time %>–<%= r.end_time %></td><td><%= r.hours %> jam</td><td><%= r.reason %></td>
+<td><span class="tag <%= r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'err' : 'warn' %>"><%= { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak' }[r.status] %></span></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="6" class="muted">Belum ada data.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

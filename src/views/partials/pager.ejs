@@ -1,0 +1,3 @@
+<% if (pages > 1) { const q = Object.assign({}, query); %><div class="pager">
+<% for (let i = 1; i <= pages; i++) { q.page = i; if (i === 1 || i === pages || Math.abs(i - page) <= 2) { %>
+<a class="<%= i === page ? 'on' : '' %>" href="?<%= new URLSearchParams(q).toString() %>"><%= i %></a><% } } %></div><% } %>

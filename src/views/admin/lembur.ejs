@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<h1>Lembur / BKO</h1>
+<p class="bar"><% [['pending', 'Menunggu'], ['approved', 'Disetujui'], ['rejected', 'Ditolak']].forEach(([k, v]) => { %><a class="btn <%= st === k ? 'primary' : '' %>" href="?status=<%= k %>"><%= v %></a><% }) %></p>
+<div class="tw"><table><thead><tr><th>Tanggal</th><th>Pegawai</th><th>Lokasi</th><th>Jenis</th><th>Jam</th><th>Total</th><th>Keterangan</th><th></th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.dmy(r.work_date) %></td><td><%= r.full_name %></td><td><%= r.site_name %></td><td><%= r.kind %></td><td><%= r.start_time %>–<%= r.end_time %></td><td><%= r.hours %> jam</td><td><%= r.reason %></td>
+<td><% if (r.status === 'pending') { %><form method="post" action="<%= base %>/admin/lembur/<%= r.id %>/putusan" class="bar" style="margin:0;flex-wrap:nowrap"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm ok" name="aksi" value="setuju">Setuju</button><button class="btn sm danger" name="aksi" value="tolak">Tolak</button></form><% } %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="8" class="muted">Tidak ada data.</td></tr><% } %></tbody></table></div>
+<div class="card"><h2 style="margin-top:0">Catat lembur / BKO</h2><form method="post" action="<%= base %>/admin/lembur"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Pegawai<select name="employee_id"><% emps.forEach(e => { %><option value="<%= e.id %>"><%= e.full_name %> (<%= e.nik %>)</option><% }) %></select></label>
+<label>Jenis<select name="kind"><option>LEMBUR</option><option>BKO</option></select></label><label>Tanggal<input type="date" name="work_date" required></label><label>Dari<input type="time" name="start_time" value="08:00" required></label><label>Sampai<input type="time" name="end_time" value="20:00" required></label>
+<label>Keterangan<input name="reason" placeholder="BKO a/n ... dikarenakan sakit"></label></div><button class="btn primary">Simpan</button></form></div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<h1>Pinjaman pegawai</h1>
+<form method="post" action="<%= base %>/admin/pinjaman" class="card"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Pegawai<select name="employee_id"><% emps.forEach(e => { %><option value="<%= e.id %>"><%= e.full_name %> (<%= e.nik %>)</option><% }) %></select></label><label>Total pinjaman<input name="total" required></label><label>Angsuran per bulan<input name="monthly" required></label><label>Catatan<input name="note"></label></div><button class="btn primary">Catat pinjaman</button></form>
+<div class="tw"><table><thead><tr><th>Pegawai</th><th class="r">Total</th><th class="r">Angsuran</th><th class="r">Terbayar</th><th>Catatan</th><th></th></tr></thead><tbody>
+<% rows.forEach(l => { %><tr><td><%= l.full_name %></td><td class="r"><%= U.idr(l.total) %></td><td class="r"><%= U.idr(l.monthly) %></td><td class="r"><%= U.idr(l.paid) %></td><td><%= l.note %></td>
+<td><% if (l.active) { %><form method="post" action="<%= base %>/admin/pinjaman/<%= l.id %>/tutup" data-confirm="Tutup pinjaman?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm">Tutup</button></form><% } else { %><span class="tag">selesai</span><% } %></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

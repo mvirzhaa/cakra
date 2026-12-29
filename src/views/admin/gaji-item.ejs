@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<h1>Slip <%= it.full_name %> — <%= U.MONTHS[it.month - 1] %> <%= it.year %></h1>
+<p class="muted"><%= it.nik %> · <%= it.position %> · <%= it.site_name %> · PTKP <%= it.ptkp %> (TER <%= it.ter_cat %>) · <%= it.work_days %> hari terjadwal</p>
+<div class="grid"><a class="stat" href="<%= base %>/admin/gaji/item/<%= it.id %>/slip"><b><%= U.idr(it.gross) %></b><span>Penghasilan bruto (termasuk iuran PT)</span></a><a class="stat" href="<%= base %>/admin/gaji/item/<%= it.id %>/slip"><b><%= U.idr(it.pph21) %></b><span>PPh 21 (tarif <%= (it.tax_rate * 100).toFixed(2) %>%)</span></a><a class="stat" href="<%= base %>/admin/gaji/item/<%= it.id %>/slip"><b><%= U.idr(it.take_home) %></b><span>Gaji diterima</span></a></div>
+<form method="post" action="<%= base %>/admin/gaji/item/<%= it.id %>" class="card" style="margin-top:16px"><input type="hidden" name="_csrf" value="<%= csrf %>"><fieldset <%= it.status === 'draft' ? '' : 'disabled' %> style="border:0;padding:0;margin:0"><div class="form-grid">
+<label>Gaji pokok (terhitung, tidak dapat diubah di sini)<input value="<%= it.base_salary %>" disabled></label>
+<label>Tunjangan jabatan<input name="allow_position" value="<%= it.allow_position %>"></label><label>Tunjangan transport<input name="allow_transport" value="<%= it.allow_transport %>"></label><label>Tunjangan lain<input name="allow_other" value="<%= it.allow_other %>"></label>
+<label>Hari absen (potong)<input name="absent_days" value="<%= it.absent_days %>"></label><label>Lembur/BKO (Rp) — <%= it.overtime_hours %> jam<input name="overtime_pay" value="<%= it.overtime_pay %>"></label>
+<label>Penambahan lain (Rp)<input name="other_addition" value="<%= it.other_addition %>"></label><label>Angsuran pinjaman<input name="loan_deduction" value="<%= it.loan_deduction %>"></label><label>Potongan lain<input name="other_deduction" value="<%= it.other_deduction %>"></label></div>
+<label>Catatan<input name="note" value="<%= it.note %>"></label></fieldset>
+<% if (it.status === 'draft') { %><button class="btn primary">Simpan & hitung ulang</button> <% } %><a class="btn" href="<%= base %>/admin/gaji/<%= it.period_id %>">Kembali</a> <a class="btn" href="<%= base %>/admin/gaji/item/<%= it.id %>/slip">Lihat slip</a> <a class="btn" href="<%= base %>/admin/gaji/item/<%= it.id %>/slip.pdf" target="_blank">PDF</a></form>
+<%- include('../partials/foot') %>

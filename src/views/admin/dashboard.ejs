@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<h1>Dashboard</h1><p class="muted"><%= U.dayName(today) %>, <%= U.longDate(today) %></p>
+<div class="grid">
+<a class="stat" href="<%= base %>/admin/pegawai"><b><%= emp.n %></b><span>Pegawai aktif</span></a>
+<a class="stat" href="<%= base %>/admin/detail/hadir"><b><%= present.n %> / <%= sched.n %></b><span>Hadir / terjadwal hari ini</span></a>
+<a class="stat" href="<%= base %>/admin/detail/belum"><b><%= Math.max(0, sched.n - present.n) %></b><span>Belum presensi (terjadwal)</span></a>
+<a class="stat" href="<%= base %>/admin/detail/terlambat"><b><%= late.n %></b><span>Terlambat hari ini</span></a>
+<a class="stat" href="<%= base %>/admin/cuti"><b><%= leaves.n %></b><span>Cuti menunggu persetujuan</span></a>
+<a class="stat" href="<%= base %>/admin/lembur"><b><%= ot.n %></b><span>Lembur/BKO menunggu</span></a>
+<a class="stat" href="<%= base %>/admin/detail/kontrak"><b><%= ending.length %></b><span>Kontrak berakhir ≤ 30 hari</span></a></div>
+<h2>Kontrak berakhir ≤ 30 hari</h2>
+<div class="tw"><table><thead><tr><th>NIK</th><th>Nama</th><th>Lokasi</th><th>Berakhir</th><th>Sisa</th></tr></thead><tbody>
+<% ending.forEach(r => { const d = U.diffDays(today, r.end_date); %><tr><td><%= r.nik %></td><td><a href="<%= base %>/admin/pegawai/<%= r.id %>"><%= r.full_name %></a></td><td><%= r.site %></td><td><%= U.dmy(r.end_date) %></td><td><span class="tag <%= d < 0 ? 'err' : 'warn' %>"><%= d < 0 ? 'lewat ' + (-d) + ' hr' : d + ' hari' %></span></td></tr><% }) %>
+<% if (!ending.length) { %><tr><td colspan="5" class="muted">Tidak ada.</td></tr><% } %></tbody></table></div>
+<h2>Pegawai per lokasi</h2>
+<div class="tw"><table><thead><tr><th>Lokasi</th><th class="r">Pegawai</th></tr></thead><tbody><% bySite.forEach(s => { %><tr><td><a href="<%= base %>/admin/pegawai?site=<%= s.id %>"><%= s.name %></a></td><td class="r"><a href="<%= base %>/admin/pegawai?site=<%= s.id %>"><%= s.n %></a></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

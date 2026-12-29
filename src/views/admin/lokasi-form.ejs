@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1><%= title %></h1><% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="<%= base %>/admin/lokasi/<%= s.id || 'baru' %>" class="card"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Kode<input name="code" value="<%= s.code || '' %>" required></label><label>Nama<input name="name" value="<%= s.name || '' %>" required></label>
+<label>Cabang<select name="branch_id"><option value="">—</option><% branches.forEach(b => { %><option value="<%= b.id %>" <%= Number(s.branch_id) === b.id ? 'selected' : '' %>><%= b.name %></option><% }) %></select></label><label>Klien<input name="client" value="<%= s.client || '' %>"></label><label>Wilayah<input name="region" value="<%= s.region || '' %>"></label>
+<label>Upah standar bulanan (dipakai bila gaji pegawai kosong)<input name="base_wage" value="<%= s.base_wage || 0 %>"></label>
+<label>Tarif BKO per shift 12 jam (kosong = pengaturan umum)<input name="bko_rate" value="<%= s.bko_rate ?? '' %>"></label><label>Latitude<input name="lat" value="<%= s.lat ?? '' %>" placeholder="-6.2345"></label><label>Longitude<input name="lng" value="<%= s.lng ?? '' %>" placeholder="106.9876"></label>
+<label>Radius presensi (meter, 0 = tanpa batas)<input type="number" name="radius_m" value="<%= s.radius_m || 0 %>"></label></div>
+<label>Alamat<textarea name="address"><%= s.address || '' %></textarea></label>
+<label><input type="checkbox" name="active" value="1" <%= s.active !== false && s.active !== '' ? 'checked' : '' %>> Aktif</label>
+<button class="btn primary">Simpan</button> <a class="btn" href="<%= base %>/admin/lokasi">Batal</a></form>
+<% if (s.id) { %><form method="post" action="<%= base %>/admin/lokasi/<%= s.id %>/qr-baru" data-confirm="Ganti kunci QR? QR yang tercetak/tampil lama tidak berlaku."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger">Ganti kunci QR</button></form><% } %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<h1>Shift</h1>
+<div class="tw" data-nodt><table><thead><tr><th>Kode</th><th>Nama</th><th>Mulai</th><th>Selesai</th><th>Libur?</th><th>Warna</th><th></th></tr></thead><tbody>
+<% rows.concat([{ id: '', code: '', name: '', start_time: '08:00', end_time: '20:00', is_off: false, color: '#1f7a4d' }]).forEach((s, i) => { const f = 'f' + i; %>
+<tr><td><form id="<%= f %>" method="post" action="<%= base %>/admin/shift"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= s.id %>"></form>
+<input form="<%= f %>" name="code" value="<%= s.code %>" size="4" required></td><td><input form="<%= f %>" name="name" value="<%= s.name %>" required></td><td><input form="<%= f %>" type="time" name="start_time" value="<%= s.start_time %>"></td><td><input form="<%= f %>" type="time" name="end_time" value="<%= s.end_time %>"></td>
+<td><input form="<%= f %>" type="checkbox" name="is_off" value="1" <%= s.is_off ? 'checked' : '' %>></td><td><input form="<%= f %>" type="color" name="color" value="<%= s.color %>"></td><td><button form="<%= f %>" class="btn sm"><%= s.id ? 'Simpan' : 'Tambah' %></button></td></tr><% }) %></tbody></table></div>
+<p class="muted">Shift yang berakhir lebih awal dari mulai (mis. 20:00–08:00) dianggap melewati tengah malam.</p>
+<%- include('../partials/foot') %>

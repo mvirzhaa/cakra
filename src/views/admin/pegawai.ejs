@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<h1>Pegawai <small class="muted">(<%= total %>)</small></h1>
+<form class="bar" method="get">
+<label class="grow">Cari<input name="q" value="<%= query.q || '' %>" placeholder="nama / NIK"></label>
+<% if (me.role !== 'danru') { %><label>Lokasi<select name="site"><option value="">Semua</option><% sites.forEach(s => { %><option value="<%= s.id %>" <%= query.site == s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label><% } %>
+<label>Status<select name="status"><option value="">Aktif</option><option value="nonaktif" <%= query.status === 'nonaktif' ? 'selected' : '' %>>Nonaktif</option><option value="semua" <%= query.status === 'semua' ? 'selected' : '' %>>Semua</option></select></label>
+<button class="btn">Terapkan</button>
+<a class="btn" href="<%= base %>/admin/pegawai.xlsx?<%= new URLSearchParams(query).toString() %>">Ekspor Excel</a>
+<% if (canWrite) { %><a class="btn" href="<%= base %>/admin/pegawai/impor">Impor Excel</a><a class="btn primary" href="<%= base %>/admin/pegawai/baru">+ Pegawai</a><% } %></form>
+<form method="post" action="<%= base %>/admin/pegawai/massal"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="tw"><table><thead><tr><% if (canWrite) { %><th></th><% } %><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Lokasi</th><th>Status</th><th>Masuk</th><th>Kontrak s.d.</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><% if (canWrite) { %><td><input type="checkbox" name="ids" value="<%= r.id %>"></td><% } %><td><%= r.nik %></td><td><a href="<%= base %>/admin/pegawai/<%= r.id %>"><%= r.full_name %></a> <% if (!r.active) { %><span class="tag err">nonaktif</span><% } %></td><td><%= r.position %></td><td><%= r.site_name %></td><td><%= r.work_status %></td><td><%= U.dmy(r.join_date) %></td>
+<td><% if (r.contract_end) { const d = U.diffDays(today, r.contract_end); %><span class="tag <%= d < 0 ? 'err' : d <= 30 ? 'warn' : '' %>"><%= U.dmy(r.contract_end) %></span><% } %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="8" class="muted">Tidak ada data.</td></tr><% } %></tbody></table></div>
+<% if (canWrite) { %><div class="bar"><label>Pindahkan yang dicentang ke lokasi<select name="site_id"><% sites.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></label><button class="btn">Pindahkan</button></div><% } %></form>
+<%- include('../partials/foot') %>

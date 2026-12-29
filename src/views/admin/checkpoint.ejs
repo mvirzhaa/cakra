@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<h1>Check Point Petugas</h1>
+<p class="muted">Titik patroli di lokasi tugas. Admin membuat dan mencetak QR check point (berbeda dari QR presensi); petugas memindainya untuk menyatakan sudah melewati titik tersebut.</p>
+<p><% if (canWrite) { %><a class="btn primary" href="<%= base %>/admin/checkpoint/baru">+ Check point</a> <% } %><a class="btn" href="<%= base %>/admin/checkpoint/cetak" target="_blank">Cetak semua QR</a> <a class="btn" href="<%= base %>/admin/checkpoint/log">Log scan</a></p>
+<div class="tw"><table><thead><tr><th>Lokasi</th><th>Kode</th><th>Nama</th><th>Keterangan</th><th>Geofence</th><th class="r">Jumlah scan</th><th>Scan terakhir</th><th>Status</th><th></th></tr></thead><tbody>
+<% rows.forEach(c => { %><tr><td><%= c.site_name %></td><td><%= c.code %></td><td><%= c.name %></td><td><%= c.description %></td><td><%= c.lat != null && c.radius_m ? c.radius_m + ' m' : '—' %></td><td class="r"><%= c.scans %></td>
+<td><%= c.last_scan ? U.dmy(U.fmt(new Date(c.last_scan))) + ' ' + U.timeStr(c.last_scan) : '—' %></td><td><%= c.active ? 'Aktif' : 'Nonaktif' %></td>
+<td><a class="btn sm" href="<%= base %>/admin/checkpoint/cetak?id=<%= c.id %>" target="_blank">QR</a> <% if (canWrite) { %><a class="btn sm" href="<%= base %>/admin/checkpoint/<%= c.id %>">Ubah</a><% } %></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

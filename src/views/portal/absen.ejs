@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<h1>Presensi QR</h1>
+<div class="card scanner">
+  <p class="muted">Arahkan kamera ke QR presensi yang tampil di lokasi tugas. Presensi pertama = masuk, berikutnya = pulang. Izinkan akses kamera dan lokasi.</p>
+  <div id="result" class="flash" hidden></div>
+  <video id="video" playsinline muted></video><canvas id="canvas" hidden></canvas>
+  <p><button id="start" class="btn primary big-btn">Aktifkan kamera</button></p>
+  <details><summary>Kamera tidak bisa dipakai? Masukkan kode manual</summary>
+    <form id="manual" style="margin-top:8px"><label>Kode di bawah QR layar lokasi<input id="code" placeholder="CAKRA.1.12345.xxxxxxxx"></label><button class="btn">Kirim</button></form></details>
+</div>
+<%- include('../partials/foot') %>

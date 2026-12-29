@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<p class="noprint"><a href="<%= u(back) %>">← Kembali</a></p>
+<h1><%= title %></h1><p class="muted"><%= U.dayName(U.todayStr()) %>, <%= U.longDate(U.todayStr()) %></p>
+<div class="tw"><table><thead><tr><% cols.forEach(c => { %><th><%= c %></th><% }) %></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><% r.forEach(c => { %><td><% if (c && c.h) { %><a href="<%= u(c.h) %>"><%= c.t %></a><% } else { %><%= c %><% } %></td><% }) %></tr><% }) %>
+<% if (!rows.length) { %><tr class="dt-empty"><td colspan="<%= cols.length %>" class="muted">Tidak ada data.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

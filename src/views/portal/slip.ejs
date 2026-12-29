@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<h1>Slip gaji</h1>
+<div class="tw"><table><thead><tr><th>Periode</th><th>Rentang</th><th class="r">Gaji diterima</th><th></th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.MONTHS[r.month - 1] %> <%= r.year %></td><td><%= U.dmy(r.start_date) %> – <%= U.dmy(r.end_date) %></td><td class="r"><%= U.idr(r.take_home) %></td>
+<td><a class="btn sm" href="<%= base %>/saya/slip/<%= r.id %>">Lihat</a> <a class="btn sm" href="<%= base %>/saya/slip/<%= r.id %>/pdf" target="_blank">PDF</a></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="4" class="muted">Belum ada slip yang dipublikasikan.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

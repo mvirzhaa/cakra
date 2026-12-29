@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1>Cabang</h1>
+<p class="muted">Super Admin mengelola semua cabang. Admin Cabang hanya melihat dan mengolah lokasi, pegawai, jadwal, presensi, cuti, lembur, gaji, dan laporan di cabangnya sendiri. Tetapkan cabang akun di menu Pengguna.</p>
+<form method="post" action="<%= base %>/admin/cabang" class="card bar"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+<label>Kode<input name="code" value="<%= edit ? edit.code : '' %>" required></label><label>Nama cabang<input name="name" value="<%= edit ? edit.name : '' %>" required></label><label>Alamat<input name="address" value="<%= edit ? edit.address : '' %>"></label>
+<% if (edit) { %><label><input type="checkbox" name="active" value="1" <%= edit.active ? 'checked' : '' %>> Aktif</label><% } %><button class="btn primary"><%= edit ? 'Simpan' : '+ Cabang' %></button></form>
+<div class="tw"><table><thead><tr><th>Kode</th><th>Nama</th><th class="r">Lokasi</th><th class="r">Pegawai aktif</th><th>Admin cabang</th><th>Status</th><th></th></tr></thead><tbody>
+<% rows.forEach(b => { %><tr><td><%= b.code %></td><td><%= b.name %></td><td class="r"><%= b.n_site %></td><td class="r"><%= b.n_emp %></td><td><%= b.admins || '—' %></td><td><%= b.active ? 'Aktif' : 'Nonaktif' %></td><td><a class="btn sm" href="<%= base %>/admin/cabang?edit=<%= b.id %>">Ubah</a></td></tr><% }) %></tbody></table></div>
+<h2>Penempatan lokasi ke cabang</h2>
+<div class="tw"><table><thead><tr><th>Lokasi</th><th>Cabang</th></tr></thead><tbody>
+<% sites.forEach(s => { %><tr><td><%= s.name %></td><td><form method="post" action="<%= base %>/admin/cabang/lokasi" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="site_id" value="<%= s.id %>">
+<select name="branch_id" data-autosubmit style="width:auto;display:inline"><option value="">— belum —</option><% rows.forEach(b => { %><option value="<%= b.id %>" <%= s.branch_id === b.id ? 'selected' : '' %>><%= b.name %></option><% }) %></select></form></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

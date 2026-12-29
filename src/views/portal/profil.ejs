@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<h1>Profil saya</h1>
+<div class="card"><div class="form-grid">
+<% [['NIK', emp.nik], ['Nama', emp.full_name], ['Jabatan', emp.position], ['Penempatan', emp.site_name], ['Status kerja', emp.work_status], ['Tanggal masuk', U.longDate(emp.join_date)], ['Status PTKP', (emp.marital) + '/' + emp.dependents], ['Bank / rekening', emp.bank_name + ' ' + emp.bank_account], ['No. BPJS TK', emp.bpjs_tk_no], ['No. BPJS Kesehatan', emp.bpjs_ks_no]].forEach(([k, v]) => { %>
+<div><small class="muted"><%= k %></small><br><b><%= v || '-' %></b></div><% }) %></div></div>
+<div class="card"><h2 style="margin-top:0">Ubah kontak</h2><form method="post" action="<%= base %>/saya/profil"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label>No. HP<input name="phone" value="<%= emp.phone %>"></label><label>Alamat<textarea name="address"><%= emp.address %></textarea></label><button class="btn primary">Simpan</button></form></div>
+<% if (contracts.length) { %><h2>Kontrak</h2><div class="tw"><table><thead><tr><th>No.</th><th>Mulai</th><th>Berakhir</th></tr></thead><tbody><% contracts.forEach(c => { %><tr><td><%= c.number %></td><td><%= U.dmy(c.start_date) %></td><td><%= U.dmy(c.end_date) %></td></tr><% }) %></tbody></table></div><% } %>
+<%- include('../partials/foot') %>

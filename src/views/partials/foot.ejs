@@ -1,0 +1,5 @@
+<% if (me) { %></main></div><% } %>
+<script src="<%= base %>/js/app.js"></script>
+<% if (me) { %><script src="<%= base %>/js/datatable.js"></script><% } %>
+<% if (typeof scripts !== 'undefined') scripts.forEach(s => { %><script src="<%= u(s) %>"></script><% }) %>
+</body></html>

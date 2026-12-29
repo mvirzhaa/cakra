@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Cakra</title>
+<link rel="stylesheet" href="<%= base %>/css/app.css"></head>
+<body class="<%= me ? 'app' : 'guest' %>" data-csrf="<%= csrf %>" data-base="<%= base %>">
+<% if (me) { %>
+<header class="top"><button id="menu-btn" class="icon" aria-label="Menu">☰</button><a class="brand" href="<%= base %>/"><span class="logo">C</span> Cakra</a>
+  <div class="who"><%= me.full_name || me.username %> <small>· <%= U.ROLE_LABEL[me.role] %></small>
+  <form method="post" action="<%= base %>/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Keluar</button></form></div></header>
+<div class="shell"><nav id="side" class="side">
+  <% nav.forEach(n => { const on = path === n.href || (n.href.length > 6 && path.startsWith(n.href + '/')) || (n.href.length > 5 && n.href !== '/admin' && path.startsWith(n.href)); %>
+  <a href="<%= base + n.href %>" class="<%= on ? 'on' : '' %>"><%= n.label %></a><% }) %>
+  <% if (me.role !== 'pegawai' && me.employee_id) { %><hr><a href="<%= base %>/saya" class="<%= path.startsWith('/saya') ? 'on' : '' %>">Portal Saya (presensi, cuti, slip)</a><% } %>
+  <hr><a href="<%= base %>/akun/password">Ganti kata sandi</a>
+</nav><main class="main">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+<% } %>

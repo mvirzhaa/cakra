@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<h1>Penjadwalan petugas</h1>
+<form class="bar" method="get">
+<% if (me.role !== 'danru') { %><label>Lokasi<select name="site" data-autosubmit><% sites.forEach(s => { %><option value="<%= s.id %>" <%= s.id == site ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label><% } %>
+<label>Periode gaji (bulan)<input type="month" name="bulan" value="<%= per.key %>" data-autosubmit></label>
+<span class="muted small">Periode <%= U.dmy(per.from) %> – <%= U.dmy(per.to) %></span>
+<span class="noprint"><% shifts.forEach(s => { %><span class="tag" style="background:<%= s.color %>;color:#fff"><%= s.code %> = <%= s.name %></span> <% }) %></span>
+<button type="button" class="btn" data-print>Cetak</button></form>
+<form method="post" action="<%= base %>/admin/jadwal/pola" id="polaForm"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="site" value="<%= site %>"><input type="hidden" name="bulan" value="<%= per.key %>">
+<div class="tw" id="grid" data-site="<%= site %>"><table class="sched"><thead><tr><th class="noprint"><input type="checkbox" id="all"></th><th>Nama</th>
+<% days.forEach(d => { const dn = U.parseD(d).getUTCDay(); %><th class="<%= dn === 0 || dn === 6 ? 'wk' : '' %>"><%= d.slice(8) %><br><small><%= U.dayName(d).slice(0, 3) %></small></th><% }) %></tr></thead><tbody>
+<% emps.forEach(e => { %><tr><td class="noprint"><input type="checkbox" name="ids" value="<%= e.id %>"></td><td class="name"><%= e.full_name %><br><small class="muted"><%= e.position %></small></td>
+<% days.forEach(d => { const c = cell[e.id + '|' + d]; const lv = leaves.some(l => l.employee_id === e.id && l.start_date <= d && l.end_date >= d); %>
+<td <%- lv ? 'style="background:#fff3cd" title="Cuti disetujui"' : '' %>><select data-emp="<%= e.id %>" data-date="<%= d %>" data-prev="<%= c ? c.shift_id + (c.is_bko ? '*' : '') : '' %>" style="<%= c ? 'background:' + (shifts.find(s => s.id === c.shift_id) || {}).color + ';color:#fff' : '' %>">
+<option value="">·</option><% shifts.forEach(s => { %><option value="<%= s.id %>" <%= c && c.shift_id === s.id && !c.is_bko ? 'selected' : '' %>><%= s.code %></option>
+<% if (!s.is_off) { %><option value="<%= s.id %>*" <%= c && c.shift_id === s.id && c.is_bko ? 'selected' : '' %>><%= s.code %>*BKO</option><% } %><% }) %></select></td><% }) %></tr><% }) %>
+<% if (!emps.length) { %><tr><td colspan="<%= days.length + 2 %>" class="muted">Belum ada pegawai di lokasi ini.</td></tr><% } %></tbody></table></div>
+<div class="card noprint"><h2 style="margin-top:0">Terapkan pola rotasi ke pegawai yang dicentang</h2>
+<div class="form-grid"><label>Pola (kode shift, urut harian)<input name="pattern" placeholder="P,P,M,M,L,L"></label><label>Geser pola tiap orang (hari)<input type="number" name="offset_step" value="2"></label>
+<label><input type="checkbox" name="only_empty" value="1" checked> Hanya isi sel yang masih kosong</label></div><button class="btn primary">Terapkan pola</button>
+<p class="muted small">Tanda "*BKO" pada sel menandai petugas bantuan (BKO); otomatis membuat pengajuan lembur/BKO untuk disetujui. Perubahan sel tersimpan langsung.</p></div></form>
+<%- include('../partials/foot') %>

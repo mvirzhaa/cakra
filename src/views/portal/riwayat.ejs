@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<h1>Riwayat presensi</h1>
+<form class="bar" method="get"><label>Bulan<input type="month" name="bulan" value="<%= mp.m %>" data-autosubmit></label></form>
+<div class="tw"><table><thead><tr><th>Tanggal</th><th>Shift</th><th>Lokasi</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Catatan</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.dayName(r.work_date) %>, <%= U.dmy(r.work_date) %></td><td><%= r.shift_name || '-' %></td><td><%= r.site_name || '-' %></td><td><%= U.timeStr(r.check_in) %></td><td><%= U.timeStr(r.check_out) %></td>
+<td><%= r.late_minutes ? r.late_minutes + ' mnt' : '' %></td><td><%= r.note %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="7" class="muted">Belum ada data.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

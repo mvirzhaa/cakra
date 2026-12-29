@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<h1>Komponen Gaji</h1>
+<p class="muted">Penerimaan atau potongan tambahan di luar gaji pokok: THR, bonus, koperasi, DPLK, seragam, dan sejenisnya. Tetapkan ke pegawai (sekali atau berulang tiap bulan), lalu <b>hitung ulang</b> periode gaji draft. Penerimaan "kena pajak" dan DPLK memengaruhi PPh 21.</p>
+<h2>Daftar komponen</h2>
+<div class="tw"><table><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Pajak</th><th class="r">Nominal bawaan</th><th class="r">% gaji pokok</th><th>Keterangan</th><th>Aktif</th><% if (canMaster) { %><th></th><% } %></tr></thead><tbody>
+<% comps.forEach(c => { %><tr><td><%= c.code %></td><td><%= c.name %></td><td><%= c.kind === 'earning' ? 'Penerimaan' : 'Potongan' %></td><td><%= c.kind === 'earning' ? (c.taxable ? 'Kena pajak' : 'Non-pajak') : (c.taxable ? 'Sebelum pajak' : 'Setelah pajak') %></td><td class="r"><%= U.num(c.default_amount) %></td><td class="r"><%= Number(c.percent_base) || '' %></td><td><%= c.note %></td><td><%= c.active ? 'Ya' : 'Tidak' %></td>
+<% if (canMaster) { %><td><details><summary class="btn sm">Ubah</summary><form method="post" action="<%= base %>/admin/komponen/master" class="card"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c.id %>">
+<label>Kode<input name="code" value="<%= c.code %>"></label><label>Nama<input name="name" value="<%= c.name %>"></label><label>Jenis<select name="kind"><option value="earning" <%= c.kind === 'earning' ? 'selected' : '' %>>Penerimaan</option><option value="deduction" <%= c.kind === 'deduction' ? 'selected' : '' %>>Potongan</option></select></label>
+<label><input type="checkbox" name="taxable" value="1" <%= c.taxable ? 'checked' : '' %>> Kena pajak (penerimaan) / sebelum pajak (potongan)</label><label>Nominal bawaan<input name="default_amount" value="<%= c.default_amount %>"></label><label>% gaji pokok<input name="percent_base" value="<%= c.percent_base %>"></label><label>Keterangan<input name="note" value="<%= c.note %>"></label>
+<label>Aktif<select name="active"><option value="1" <%= c.active ? 'selected' : '' %>>Ya</option><option value="0" <%= !c.active ? 'selected' : '' %>>Tidak</option></select></label><button class="btn primary">Simpan</button></form></details></td><% } %></tr><% }) %></tbody></table></div>
+<% if (canMaster) { %><details class="card"><summary><b>+ Komponen baru</b></summary><form method="post" action="<%= base %>/admin/komponen/master" class="form-grid"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label>Kode<input name="code" required></label><label>Nama<input name="name" required></label><label>Jenis<select name="kind"><option value="earning">Penerimaan</option><option value="deduction">Potongan</option></select></label>
+<label><input type="checkbox" name="taxable" value="1"> Kena pajak / sebelum pajak</label><label>Nominal bawaan<input name="default_amount" value="0"></label><label>% gaji pokok<input name="percent_base" value="0"></label><label>Keterangan<input name="note"></label><button class="btn primary">Simpan</button></form></details><% } %>
+
+<h2>Tetapkan ke pegawai</h2>
+<form method="post" action="<%= base %>/admin/komponen/penetapan" class="card bar"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label>Komponen<select name="component_id"><% comps.filter(c => c.active).forEach(c => { %><option value="<%= c.id %>"><%= c.code %> · <%= c.name %></option><% }) %></select></label>
+<label>Pegawai<select name="employee_id"><% emps.forEach(e => { %><option value="<%= e.id %>"><%= e.nik %> · <%= e.full_name %></option><% }) %></select></label>
+<label>Nominal (kosong = bawaan)<input name="amount"></label><label>Mulai bulan<input type="month" name="start_ym" value="<%= ymNow %>" required></label><label>Sampai bulan (kosong = berulang; sama dengan mulai = sekali)<input type="month" name="end_ym"></label><label>Catatan<input name="note"></label>
+<button class="btn primary">Tetapkan</button></form>
+<form method="post" action="<%= base %>/admin/komponen/thr" class="card bar"><input type="hidden" name="_csrf" value="<%= csrf %>"><b>Buat THR otomatis</b>
+<label>Dibayar pada bulan<input type="month" name="ym" value="<%= ymNow %>" required></label><label>Tanggal acuan masa kerja (mis. H-30 hari raya)<input type="date" name="ref_date" required></label>
+<button class="btn" data-confirm="Buat THR untuk semua pegawai aktif dalam cakupan Anda? THR otomatis bulan itu sebelumnya diganti.">Buat THR</button></form>
+
+<h2>Penetapan berjalan</h2>
+<div class="tw"><table><thead><tr><th>NIK</th><th>Nama</th><th>Lokasi</th><th>Komponen</th><th>Jenis</th><th class="r">Nominal</th><th>Mulai</th><th>Sampai</th><th>Catatan</th><th></th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.nik %></td><td><%= r.full_name %></td><td><%= r.site_name %></td><td><%= r.code %> · <%= r.comp_name %></td><td><%= r.kind === 'earning' ? 'Penerimaan' : 'Potongan' %></td><td class="r"><%= r.amount == null ? 'bawaan' : U.num(r.amount) %></td><td><%= r.start_ym %></td><td><%= r.end_ym || 'berulang' %></td><td><%= r.note %></td>
+<td><form method="post" action="<%= base %>/admin/komponen/penetapan/<%= r.id %>/hapus" class="inline" data-confirm="Hapus penetapan ini?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">Hapus</button></form></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

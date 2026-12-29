@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="login"><div class="card">
+  <div class="brand big"><span class="logo">C</span> Cakra</div>
+  <p class="muted"><%= set.company_name %><br>Sistem kepegawaian, presensi, dan penggajian</p>
+  <% if (error) { %><div class="flash err"><%= error %></div><% } %>
+  <form method="post" action="<%= base %>/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>NIK / Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn primary block">Masuk</button>
+  </form>
+  <p class="muted small">Pegawai: masuk dengan NIK Anda. Kata sandi awal diberikan HR dan wajib diganti saat login pertama.</p>
+</div></div>
+<%- include('partials/foot') %>

@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1><%= title %></h1><% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="<%= base %>/admin/checkpoint/<%= c.id || 'baru' %>" class="card"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Lokasi<select name="site_id" required><% sites.forEach(s => { %><option value="<%= s.id %>" <%= Number(c.site_id) === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label>
+<label>Kode<input name="code" value="<%= c.code || '' %>" required placeholder="CP-01"></label>
+<label>Nama titik<input name="name" value="<%= c.name || '' %>" required placeholder="Pos gerbang utama"></label>
+<label>Latitude (opsional)<input name="lat" value="<%= c.lat ?? '' %>"></label><label>Longitude (opsional)<input name="lng" value="<%= c.lng ?? '' %>"></label>
+<label>Radius validasi (meter, 0 = tanpa cek lokasi)<input type="number" name="radius_m" value="<%= c.radius_m || 0 %>"></label></div>
+<label>Keterangan<textarea name="description"><%= c.description || '' %></textarea></label>
+<label><input type="checkbox" name="active" value="1" <%= c.active !== false ? 'checked' : '' %>> Aktif</label>
+<button class="btn primary">Simpan</button> <a class="btn" href="<%= base %>/admin/checkpoint">Batal</a></form>
+<% if (c.id) { %><form method="post" action="<%= base %>/admin/checkpoint/<%= c.id %>/qr-baru" data-confirm="Ganti kunci QR? QR yang sudah dicetak tidak berlaku lagi."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger">Ganti kunci QR</button></form><% } %>
+<%- include('../partials/foot') %>

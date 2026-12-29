@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<h1>Log Check Point</h1>
+<form class="bar" method="get"><label>Dari<input type="date" name="dari" value="<%= from %>"></label><label>Sampai<input type="date" name="sampai" value="<%= to %>"></label>
+<% if (me.role !== 'danru') { %><label>Lokasi<select name="site"><option value="">Semua</option><% sites.forEach(s => { %><option value="<%= s.id %>" <%= site === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label><% } %><button class="btn primary">Tampilkan</button></form>
+<div class="tw"><table><thead><tr><th>Waktu</th><th>NIK</th><th>Petugas</th><th>Lokasi</th><th>Check point</th><th>Jarak (m)</th><th>Sumber</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= U.dmy(U.fmt(new Date(r.scanned_at))) %> <%= U.timeStr(r.scanned_at) %></td><td><%= r.nik %></td><td><%= r.full_name %></td><td><%= r.site_name %></td><td><%= r.code %> · <%= r.cp_name %></td><td><%= r.distance_m ?? '—' %></td><td><%= r.source %></td></tr><% }) %></tbody></table></div>
+<%- include('../partials/foot') %>

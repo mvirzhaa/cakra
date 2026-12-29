@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<h1>Penggajian</h1>
+<form method="post" action="<%= base %>/admin/gaji/buat" class="card bar"><input type="hidden" name="_csrf" value="<%= csrf %>"><label>Buat / hitung periode gaji bulan<input type="month" name="bulan" value="<%= today.slice(0, 7) %>" required></label><button class="btn primary">Buat & hitung</button>
+<span class="muted small">Periode mengikuti pengaturan tanggal cut-off (default 21 s.d. 20).</span></form>
+<div class="tw"><table><thead><tr><th>Periode</th><th>Rentang</th><th class="r">Slip</th><th class="r">Total ditransfer</th><th>Status</th><th></th></tr></thead><tbody>
+<% rows.forEach(p => { %><tr><td><%= U.MONTHS[p.month - 1] %> <%= p.year %></td><td><%= U.dmy(p.start_date) %> – <%= U.dmy(p.end_date) %></td><td class="r"><%= p.n %></td><td class="r"><%= U.idr(p.total) %></td>
+<td><span class="tag <%= p.status === 'final' ? 'ok' : 'warn' %>"><%= p.status === 'final' ? 'Final' : 'Draft' %></span></td><td><a class="btn sm" href="<%= base %>/admin/gaji/<%= p.id %>">Buka</a></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="6" class="muted">Belum ada periode.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

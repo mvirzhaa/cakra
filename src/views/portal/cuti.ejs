@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<h1>Cuti</h1>
+<div class="grid"><% bal.forEach(b => { %><a class="stat" href="<%= base %>/saya/cuti?jenis=<%= b.id %>#riwayat"><span><%= b.name %><%= b.paid ? '' : ' (tidak dibayar)' %></span><b><%= b.remaining == null ? '∞' : b.remaining %></b>
+<span><%= b.annual_quota == null ? 'tanpa batas tahunan' : 'sisa dari ' + b.annual_quota + ' hari' %><%= b.eligible ? '' : ' · belum memenuhi masa kerja ' + b.min_tenure_months + ' bln' %></span></a><% }) %></div>
+<div class="card" style="margin-top:16px"><h2 style="margin-top:0">Ajukan cuti / izin</h2>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="<%= base %>/saya/cuti"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>Jenis<select name="leave_type_id" required><% bal.forEach(b => { %><option value="<%= b.id %>" <%= form.leave_type_id == b.id ? 'selected' : '' %>><%= b.name %></option><% }) %></select></label>
+<label>Mulai<input type="date" name="start_date" required value="<%= form.start_date || '' %>"></label>
+<label>Sampai<input type="date" name="end_date" required value="<%= form.end_date || '' %>"></label></div>
+<label>Alasan<textarea name="reason" maxlength="500"><%= form.reason || '' %></textarea></label><button class="btn primary">Kirim pengajuan</button></form></div>
+<h2 id="riwayat">Riwayat pengajuan <%= typeof jenis !== "undefined" && jenis ? "(difilter jenis cuti) " : "" %><% if (typeof jenis !== "undefined" && jenis) { %><a class="btn sm" href="<%= base %>/saya/cuti">Tampilkan semua</a><% } %></h2>
+<div class="tw"><table><thead><tr><th>Jenis</th><th>Tanggal</th><th>Hari</th><th>Status</th><th></th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.type_name %></td><td><%= U.dmy(r.start_date) %> – <%= U.dmy(r.end_date) %></td><td><%= r.days %></td>
+<td><span class="tag <%= r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'err' : 'warn' %>"><%= { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak', cancelled: 'Dibatalkan' }[r.status] %></span> <small class="muted"><%= r.review_note %></small></td>
+<td><% if (r.status === 'pending') { %><form method="post" action="<%= base %>/saya/cuti/<%= r.id %>/batal" data-confirm="Batalkan pengajuan?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm">Batalkan</button></form><% } %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="5" class="muted">Belum ada pengajuan.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

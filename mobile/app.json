@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Cakra",
+    "slug": "cakra-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "id.co.cakramanggalabhakti.cakra",
+      "infoPlist": { "NSCameraUsageDescription": "Kamera dipakai untuk memindai QR presensi dan check point.", "NSLocationWhenInUseUsageDescription": "Lokasi dipakai untuk memvalidasi presensi dan check point." } },
+    "android": { "package": "id.co.cakramanggalabhakti.cakra", "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"] },
+    "plugins": [
+      "expo-secure-store",
+      ["expo-camera", { "cameraPermission": "Kamera dipakai untuk memindai QR presensi dan check point." }],
+      ["expo-location", { "locationWhenInUsePermission": "Lokasi dipakai untuk memvalidasi presensi dan check point." }]
+    ],
+    "extra": { "apiUrl": "https://cakra.example.com" }
+  }
+}

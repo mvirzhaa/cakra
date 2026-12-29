@@ -1,0 +1,21 @@
+{
+  "_catatan": "Ditranskrip dari timesheet bertanda tangan periode 21 Okt - 20 Nov 2026 (3M & Spanset). Tiap petugas: pola rotasi (cycle), posisi awal pola pada 21 Okt (phase) dan jumlah shift kerja (jml) menurut kolom JML/Hadir. Tanggal BKO pada 3M tidak tercatat di timesheet sehingga ditempatkan pada hari libur.",
+  "period": ["2026-10-21", "2026-11-20"],
+  "cycles": { "6": "PPMMLL", "8": "PPMMMMLL", "4": "PMLL", "3x1": "PPPL" },
+  "sites": [
+    { "code": "bogor", "cycle": "6", "rows": [["Fajar Nurfadli",5,20],["Muhamad Alimudin",4,21],["Wastika",3,20],["Tahta Adi Wibowo",2,21],["Saptuji",1,21],["Gunawan",null,13,{"end":"2026-11-09","resign":true}],["Budi Santoso",null,5,{"start":"2026-11-14"}]] },
+    { "code": "bandung", "cycle": "6", "rows": [["Tedi Setiyadi",3,21],["Nana Rohmana",1,21],["Taufik Husni Maulani",5,20]] },
+    { "code": "bekasi", "cycle": "6", "rows": [["Abdul Hakim",5,20],["Muhamad Tarmidi",1,21],["Yanto",3,21]] },
+    { "code": "jakarta-2", "cycle": "6", "rows": [["Agus Triyanto",1,21],["Junaidi Al Baghdadi",5,20],["Muhammad Zainuri Dinastyar",3,21]] },
+    { "code": "tangerang", "cycle": "8", "rows": [["Muhammad Royer Lahtan Sakti",5,23],["Reza Pahlevi",3,23],["Rohmat Dwi Prastiyo",1,23],["Ananda Nicolas Saputra",7,24]] },
+    { "code": "cirebon", "cycle": "6", "rows": [["Sanudi",0,null],["Ilham Fadilah",4,null],["Irfan Fauzi",2,null]] },
+    { "code": "depok", "cycle": "8", "rows": [["Sigit Prayitno",3,null],["Yusup",5,null],["Sendi Klana",7,null],["Diego Suryansyah Hasibuan",1,null]] },
+    { "code": "indramayu", "cycle": "6", "rows": [["Joko Yuda Rianto",5,20],["Sunarto",3,21],["Jayadi",1,21]] },
+    { "code": "jakarta-1", "cycle": "6", "extendTo": "2026-12-20", "rows": [["Ridwan Subekti",3,null],["Iwan Rohim",2,null],["Shandy Loak",1,null],["Paskalis Evendi",0,null],["Yogi Yogantara",5,null],["Deden Kurniawan",4,null]], "_catatan": "Timesheet yang ada untuk periode 21 Nov - 20 Des; periode Okt-Nov diproyeksikan mundur dengan pola yang sama." },
+    { "code": "limus", "rows": [["Icang Bin Sain","8",1,23],["Haristian Alpianto","6",3,20],["Rizal Syahputra","8",3,23],["Ikhwan Arif Firmansyah","8",7,22],["Julika Sopian Soleh","6",3,20],["Andi Satya Rama","8",1,23],["M. Piyan","8",7,22],["Irfan Ramadhan Tanding","3x1",0,23]] },
+    { "code": "majalengka", "cycle": "6", "rows": [["Ayub Zakaria",3,21],["Baskara Aditya",5,20],["Amir",1,21]] },
+    { "code": "malingping", "cycle": "6", "rows": [["Ryan Adi Pratama",2,21],["Haerul Salam",4,20],["Raja Muharram Parindury",0,21]] },
+    { "code": "serang", "cycle": "6", "rows": [["Bagus Bimantara",5,20],["Adi Sunandi",3,21],["Habib Amir Ruswadi",1,21]] },
+    { "code": "pt-spanset-indonesia", "cycle": "4", "rows": [["Asmarudin",0,null,{"bko":["2026-11-09"]}],["Muhamad Irsan",3,null,{"bko":["2026-11-02"]}],["Akbar Tanjung",1,null,{"bko":["2026-10-23","2026-11-16"]}],["Raja Andalas",2,null,{"bko":["2026-10-26"]}]] }
+  ]
+}

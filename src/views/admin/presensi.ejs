@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<h1>Presensi</h1>
+<form class="bar" method="get">
+<% if (me.role !== 'danru') { %><label>Lokasi<select name="site" data-autosubmit><% sites.forEach(s => { %><option value="<%= s.id %>" <%= s.id == site ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label><% } %>
+<label>Tanggal<input type="date" name="tanggal" value="<%= date %>" data-autosubmit></label>
+<% if (canQr) { %><a class="btn" href="<%= base %>/admin/lokasi/<%= site %>/qr" target="_blank">Tampilkan QR lokasi</a><% } %></form>
+<div class="tw"><table><thead><tr><th>Nama</th><th>Jadwal</th><th>Masuk</th><th>Pulang</th><th>Status</th><th data-nox>Koreksi manual</th></tr></thead><tbody>
+<% rows.forEach(r => { const done = r.check_in; let st = ['Belum', 'warn']; if (done) st = r.late_minutes > 0 ? ['Terlambat ' + r.late_minutes + ' mnt', 'warn'] : ['Hadir', 'ok']; else if (r.on_leave) st = ['Cuti/Izin', '']; else if (r.is_off) st = ['Libur', '']; else if (!r.shift_code) st = ['Tanpa jadwal', '']; else if (date < today) st = ['Tanpa keterangan', 'err']; %>
+<tr><td><%= r.full_name %><br><small class="muted"><%= r.position %></small></td><td><%= r.shift_code ? r.shift_code + (r.is_off ? '' : ' ' + r.start_time + '–' + r.end_time) : '-' %> <% if (r.is_bko) { %><span class="tag warn">BKO</span><% } %></td>
+<td><%= U.timeStr(r.check_in) %></td><td><%= U.timeStr(r.check_out) %></td><td><span class="tag <%= st[1] %>"><%= st[0] %></span> <% if (r.method === 'manual') { %><span class="tag">manual</span><% } %></td>
+<td><form method="post" action="<%= base %>/admin/presensi/manual" class="bar" style="margin:0;flex-wrap:nowrap"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="employee_id" value="<%= r.id %>"><input type="hidden" name="date" value="<%= date %>"><input type="hidden" name="site" value="<%= site %>">
+<input type="time" name="check_in" value="<%= U.timeStr(r.check_in) %>" style="width:105px"><input type="time" name="check_out" value="<%= U.timeStr(r.check_out) %>" style="width:105px"><input name="note" placeholder="alasan" style="width:120px">
+<button class="btn sm">Simpan</button><% if (r.att_id) { %><button class="btn sm danger" name="aksi" value="hapus">Hapus</button><% } %></form></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="6" class="muted">Tidak ada pegawai.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

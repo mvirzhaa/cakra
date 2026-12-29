@@ -1,0 +1,50 @@
+<%- include('../partials/head') %>
+<h1><%= e.id ? e.full_name : 'Pegawai baru' %> <% if (e.id && !e.active) { %><span class="tag err">nonaktif</span><% } %></h1>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="<%= base + (e.id ? '/admin/pegawai/' + e.id : '/admin/pegawai/baru') %>" class="card"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<fieldset <%= canWrite ? '' : 'disabled' %> style="border:0;padding:0;margin:0"><div class="form-grid">
+<label>NIK<input name="nik" value="<%= e.nik || '' %>" required></label>
+<label>Nama lengkap<input name="full_name" value="<%= e.full_name || '' %>" required></label>
+<label>Jabatan<input name="position" value="<%= e.position || '' %>" placeholder="Anggota Security / Danru / Chief ..."></label>
+<label>Kelompok<select name="grp"><option value="security" <%= e.grp === 'security' ? 'selected' : '' %>>Security (shift)</option><option value="staff" <%= e.grp === 'staff' ? 'selected' : '' %>>Staf kantor</option></select></label>
+<label>Lokasi penempatan<select name="site_id"><option value="">-</option><% sites.forEach(s => { %><option value="<%= s.id %>" <%= e.site_id == s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label>
+<label>Status kerja<select name="work_status"><option <%= e.work_status === 'PKWT' ? 'selected' : '' %>>PKWT</option><option <%= e.work_status === 'PKWTT' ? 'selected' : '' %>>PKWTT</option></select></label>
+<label>Status kawin<select name="marital"><option value="TK" <%= e.marital === 'TK' ? 'selected' : '' %>>Tidak kawin (TK)</option><option value="K" <%= e.marital === 'K' ? 'selected' : '' %>>Kawin (K)</option></select></label>
+<label>Jumlah tanggungan anak (maks 3)<input type="number" min="0" max="3" name="dependents" value="<%= e.dependents || 0 %>"></label>
+<label>Tempat lahir<input name="birth_place" value="<%= e.birth_place || '' %>"></label>
+<label>Tanggal lahir<input type="date" name="birth_date" value="<%= e.birth_date || '' %>"></label>
+<label>Tanggal masuk<input type="date" name="join_date" value="<%= e.join_date || '' %>"></label>
+<label>No. KTP<input name="ktp_no" value="<%= e.ktp_no || '' %>"></label>
+<label>No. HP<input name="phone" value="<%= e.phone || '' %>"></label>
+<label>Nama ibu kandung<input name="mother_name" value="<%= e.mother_name || '' %>"></label>
+<label>Bank<input name="bank_name" value="<%= e.bank_name || 'Bank Mandiri' %>"></label>
+<label>No. rekening<input name="bank_account" value="<%= e.bank_account || '' %>"></label>
+<label>No. BPJS Ketenagakerjaan<input name="bpjs_tk_no" value="<%= e.bpjs_tk_no || '' %>"></label>
+<label>No. BPJS Kesehatan<input name="bpjs_ks_no" value="<%= e.bpjs_ks_no || '' %>"></label>
+<label>Gaji pokok (kosong/0 = upah standar lokasi)<input name="base_salary" value="<%= e.base_salary || 0 %>"></label>
+<label>Tunjangan jabatan<input name="allow_position" value="<%= e.allow_position || 0 %>"></label>
+<label>Tunjangan transport<input name="allow_transport" value="<%= e.allow_transport || 0 %>"></label>
+<label>Tunjangan lain<input name="allow_other" value="<%= e.allow_other || 0 %>"></label></div>
+<label>Alamat<textarea name="address"><%= e.address || '' %></textarea></label>
+<label><input type="checkbox" name="has_npwp" value="1" <%= e.has_npwp ? 'checked' : '' %>> Punya NPWP</label>
+<label><input type="checkbox" name="bpjs_tk" value="1" <%= e.bpjs_tk ? 'checked' : '' %>> Peserta BPJS Ketenagakerjaan</label>
+<label><input type="checkbox" name="bpjs_ks" value="1" <%= e.bpjs_ks ? 'checked' : '' %>> Peserta BPJS Kesehatan</label>
+</fieldset><% if (canWrite) { %><button class="btn primary">Simpan</button> <% } %><a class="btn" href="<%= base %>/admin/pegawai">Kembali</a></form>
+<% if (e.id) { %>
+<div class="card"><h2 style="margin-top:0">Kontrak (PKWT)</h2>
+<div class="tw"><table><thead><tr><th>No. kontrak</th><th>Mulai</th><th>Berakhir</th><th class="r">Upah</th><th>Catatan</th><th></th></tr></thead><tbody>
+<% contracts.forEach(c => { %><tr><td><%= c.number %></td><td><%= U.dmy(c.start_date) %></td><td><%= U.dmy(c.end_date) %></td><td class="r"><%= U.idr(c.salary) %></td><td><%= c.note %></td>
+<td><% if (canWrite) { %><form method="post" action="<%= base %>/admin/pegawai/<%= e.id %>/kontrak/<%= c.id %>/hapus" data-confirm="Hapus kontrak?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">Hapus</button></form><% } %></td></tr><% }) %>
+<% if (!contracts.length) { %><tr><td colspan="6" class="muted">Belum ada kontrak.</td></tr><% } %></tbody></table></div>
+<% if (canWrite) { %><form method="post" action="<%= base %>/admin/pegawai/<%= e.id %>/kontrak"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid">
+<label>No. kontrak<input name="number" placeholder="146/PKWT/CMB-HRD/X/2026"></label><label>Mulai<input type="date" name="start_date" required></label><label>Berakhir<input type="date" name="end_date" required></label><label>Upah<input name="salary" value="0"></label></div>
+<label>Catatan<input name="note"></label><button class="btn">Tambah kontrak</button></form><% } %></div>
+<% if (canWrite) { %><div class="card"><h2 style="margin-top:0">Akun login</h2>
+<% if (user) { %><p>Username: <b><%= user.username %></b> · Peran: <b><%= U.ROLE_LABEL[user.role] %></b> · <%= user.active ? 'aktif' : 'terkunci' %></p>
+<form method="post" action="<%= base %>/admin/pegawai/<%= e.id %>/reset-sandi" class="inline" data-confirm="Reset kata sandi pegawai ini?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn">Reset kata sandi</button></form>
+<% } else { %><p class="muted">Belum punya akun.</p><% } %>
+<h2>Resign / nonaktifkan</h2>
+<% if (e.active) { %><form method="post" action="<%= base %>/admin/pegawai/<%= e.id %>/resign" data-confirm="Nonaktifkan pegawai dan kunci akunnya?"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-grid"><label>Tanggal berhenti<input type="date" name="resign_date" value="<%= U.todayStr() %>"></label><label>Alasan<input name="resign_note"></label></div><button class="btn danger">Nonaktifkan</button></form>
+<% } else { %><p>Berhenti: <%= U.dmy(e.resign_date) %> <%= e.resign_note %></p><form method="post" action="<%= base %>/admin/pegawai/<%= e.id %>/resign"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="aksi" value="aktifkan"><button class="btn ok">Aktifkan kembali</button></form><% } %></div><% } %>
+<% } %>
+<%- include('../partials/foot') %>

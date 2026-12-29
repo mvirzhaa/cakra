@@ -1,0 +1,6 @@
+<%- include('../partials/head') %>
+<h1>Impor pegawai dari Excel</h1>
+<div class="card"><p>Unggah file format <b>DATA KARYAWAN</b> (kolom B NIK, C Nama, D Jabatan, F Wilayah, G Status [T/K], H Kawin, I Anak, J Tempat lahir, K Tgl lahir, M Tgl masuk, N Alamat, O KTP, P HP, Q Rekening, R BPJS TK, S BPJS Kes, T Ibu kandung).
+Pegawai yang sudah ada (NIK sama) diperbarui; pegawai baru otomatis mendapat akun (username = NIK) dengan kata sandi acak sementara.</p>
+<input type="file" id="file" accept=".xlsx"><p><button class="btn primary" id="go">Impor</button></p><div id="out"></div></div>
+<%- include('../partials/foot') %>

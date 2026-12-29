@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<h1>Halo, <%= emp.full_name %></h1>
+<p class="muted"><%= emp.position %> · <%= emp.site_name || 'Belum ditempatkan' %> · NIK <%= emp.nik %> · <%= U.dayName(today) %>, <%= U.longDate(today) %></p>
+<div class="grid">
+  <div class="card"><h2 style="margin-top:0"><a href="<%= base %>/saya/riwayat">Presensi hari ini →</a></h2>
+    <% if (att && att.check_in) { %><p>Masuk <b><%= U.timeStr(att.check_in) %></b><% if (att.late_minutes) { %> <span class="tag warn">terlambat <%= att.late_minutes %> mnt</span><% } %><br>
+      <% if (att.check_out) { %>Pulang <b><%= U.timeStr(att.check_out) %></b><% } else { %><span class="muted">Belum presensi pulang</span><% } %></p>
+    <% } else { %><p class="muted">Belum presensi.</p><% } %>
+    <a class="btn primary big-btn" href="<%= base %>/saya/absen">Pindai QR Presensi</a></div>
+  <div class="card"><h2 style="margin-top:0"><a href="<%= base %>/saya/jadwal">Jadwal 7 hari ke depan →</a></h2>
+    <% if (!sched.length) { %><p class="muted">Belum ada jadwal.</p><% } %>
+    <% sched.forEach(s => { %><div><b><%= U.dayName(s.work_date) %> <%= U.dmy(s.work_date) %></b> — <%= s.is_off ? 'Libur' : s.name + ' (' + s.start_time + '–' + s.end_time + ')' %> <% if (s.is_bko) { %><span class="tag warn">BKO</span><% } %> <small class="muted"><%= s.site_name || '' %></small></div><% }) %>
+    <p><a href="<%= base %>/saya/jadwal">Lihat semua jadwal →</a></p></div>
+  <div class="card"><h2 style="margin-top:0"><a href="<%= base %>/saya/cuti">Cuti →</a></h2><p><%= pend %> pengajuan menunggu persetujuan.</p><a class="btn" href="<%= base %>/saya/cuti">Ajukan / lihat cuti</a></div>
+  <% if (contract) { %><div class="card"><h2 style="margin-top:0"><a href="<%= base %>/saya/profil">Kontrak (PKWT) →</a></h2><p><%= U.dmy(contract.start_date) %> s.d. <%= U.dmy(contract.end_date) %><br><% const left = U.diffDays(today, contract.end_date); %><span class="tag <%= left < 0 ? 'err' : left <= 30 ? 'warn' : 'ok' %>"><%= left < 0 ? 'berakhir' : left + ' hari lagi' %></span></p></div><% } %>
+</div>
+<%- include('../partials/foot') %>

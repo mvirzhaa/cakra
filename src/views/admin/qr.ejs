@@ -1,0 +1,4 @@
+<%- include('../partials/head') %>
+<div class="card qrbox"><h1><%= s.name %></h1><p class="muted">Pegawai memindai QR ini dari menu Presensi QR di ponsel masing-masing. QR berganti otomatis tiap <%= set.qr_window_sec %> detik. Biarkan halaman ini terbuka di layar lokasi.</p>
+<img id="qr" alt="QR presensi" data-url="<%= base %>/admin/lokasi/<%= s.id %>/qr.json"><p>Kode manual: <code id="tok"></code></p><p class="muted small">Berlaku s.d. <span id="cd"></span> detik lagi</p></div>
+<%- include('../partials/foot') %>
