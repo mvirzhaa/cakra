@@ -4,7 +4,7 @@
 <h1 style="text-align:center;margin:0"><%= set.company_name %></h1><p class="c muted small"><%= set.company_address %></p>
 <h2 class="c">Slip gaji — <%= U.MONTHS[it.month - 1] %> <%= it.year %></h2>
 <p><b><%= it.full_name %></b> · NIK <%= it.nik %><br><%= it.position %> · <%= it.site_name %> · PTKP <%= it.ptkp %></p>
-<table data-nodt><tbody>
+<table data-nodt data-nonum><tbody>
 <tr><th colspan="2">Penerimaan</th></tr>
 <tr><td>Gaji pokok</td><td class="r"><%= U.idr(it.base_salary) %></td></tr>
 <% [['Tunjangan jabatan', it.allow_position], ['Tunjangan transport', it.allow_transport], ['Tunjangan lainnya', it.allow_other], ['Lembur / BKO (' + it.overtime_hours + ' jam)', it.overtime_pay], ['Penambahan lain', it.other_addition]].forEach(([k, v]) => { if (v) { %><tr><td><%= k %></td><td class="r"><%= U.idr(v) %></td></tr><% } }) %>

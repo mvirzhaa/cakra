@@ -8,8 +8,15 @@
   <div class="who"><%= me.full_name || me.username %> <small>· <%= U.ROLE_LABEL[me.role] %></small>
   <form method="post" action="<%= base %>/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Keluar</button></form></div></header>
 <div class="shell"><nav id="side" class="side">
-  <% nav.forEach(n => { const on = path === n.href || (n.href.length > 6 && path.startsWith(n.href + '/')) || (n.href.length > 5 && n.href !== '/admin' && path.startsWith(n.href)); %>
-  <a href="<%= base + n.href %>" class="<%= on ? 'on' : '' %>"><%= n.label %></a><% }) %>
+  <% const isOn = n => path === n.href || (n.href.length > 6 && path.startsWith(n.href + '/')) || (n.href.length > 5 && n.href !== '/admin' && path.startsWith(n.href));
+     const seen = new Set(); %>
+  <% nav.forEach(n => {
+    if (!n.group) { %><a href="<%= base + n.href %>" class="<%= isOn(n) ? 'on' : '' %>"><%= n.label %></a><% return; }
+    if (seen.has(n.group)) return; seen.add(n.group);
+    const kids = nav.filter(x => x.group === n.group), open = kids.some(isOn); %>
+  <details class="grp" name="navgrp"<%= open ? ' open' : '' %>><summary><%= n.group %></summary>
+    <% kids.forEach(k => { %><a href="<%= base + k.href %>" class="<%= isOn(k) ? 'on' : '' %>"><%= k.label %></a><% }) %>
+  </details><% }) %>
   <% if (me.role !== 'pegawai' && me.employee_id) { %><hr><a href="<%= base %>/saya" class="<%= path.startsWith('/saya') ? 'on' : '' %>">Portal Saya (presensi, cuti, slip)</a><% } %>
   <hr><a href="<%= base %>/akun/password">Ganti kata sandi</a>
 </nav><main class="main">
