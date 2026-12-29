@@ -1,5 +1,5 @@
 <%- include('../partials/head') %>
-<div class="bar noprint"><a class="btn" href="<%= base %>/admin/laporan">← Laporan</a><a class="btn" href="?<%= new URLSearchParams({ ...query, format: 'xlsx' }).toString() %>">Unduh Excel</a><button class="btn" data-print>Cetak / PDF</button></div>
+<div class="bar noprint"><a class="btn" href="<%= base %>/admin/laporan">← Laporan</a><a class="btn" href="?<%= new URLSearchParams({ ...query, format: 'xlsx' }).toString() %>">Unduh Excel</a><a class="btn" href="?<%= new URLSearchParams({ ...query, format: 'pdf' }).toString() %>">Unduh PDF</a></div>
 <h1><%= rep.title %></h1><p class="muted"><%= set.company_name %> · <%= rep.sub %></p>
 <div class="tw"><table><thead><tr><% rep.columns.forEach(c => { %><th class="<%= c[2] ? 'r' : '' %>"><%= c[1] %></th><% }) %></tr></thead><tbody>
 <% rep.rows.forEach(r => { %><tr><% rep.columns.forEach(c => { %><td class="<%= c[2] ? 'r' : '' %>"><%= show(c, cellVal(c, r)) %></td><% }) %></tr><% }) %>

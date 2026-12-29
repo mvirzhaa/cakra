@@ -75,8 +75,9 @@ router.get('/pegawai.xlsx', role(...STAFF), async (req, res) => {
   const rows = await db.all(`SELECT e.*, s.name site_name FROM employees e LEFT JOIN sites s ON s.id=e.site_id ${where} ORDER BY e.nik`, p);
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Pegawai');
   ws.columns = [['nik', 'NIK', 14], ['full_name', 'Nama', 30], ['position', 'Jabatan', 20], ['site_name', 'Penempatan', 24], ['work_status', 'Status', 8], ['marital', 'Kawin', 7], ['dependents', 'Anak', 6], ['birth_place', 'Tempat lahir', 14], ['birth_date', 'Tgl lahir', 12], ['join_date', 'Tgl masuk', 12], ['ktp_no', 'No. KTP', 18], ['phone', 'HP', 14], ['bank_account', 'Rekening', 16], ['bpjs_tk_no', 'BPJS TK', 14], ['bpjs_ks_no', 'BPJS Kes', 16], ['address', 'Alamat', 50], ['active', 'Aktif', 7]].map(([key, header, width]) => ({ key, header, width }));
-  ws.getRow(1).font = { bold: true }; rows.forEach(r => ws.addRow({ ...r, active: r.active ? 'Ya' : 'Tidak' }));
-  ws.getColumn('nik').numFmt = '@'; ws.views = [{ state: 'frozen', ySplit: 1 }];
+  rows.forEach(r => ws.addRow({ ...r, active: r.active ? 'Ya' : 'Tidak' }));
+  ws.getColumn('nik').numFmt = '@';
+  require('../brand').decorateSheet(wb, ws, await require('../settings').all(), { title: 'Data Pegawai', subtitle: `${rows.length} pegawai`, headerRow: 1, ncols: ws.columns.length, landscape: true, freezeCols: 2 });
   res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').set('Content-Disposition', 'attachment; filename="pegawai.xlsx"');
   await wb.xlsx.write(res); res.end();
 });

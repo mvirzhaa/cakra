@@ -5,5 +5,5 @@
 <% if (v.period) { %><label>Periode (bulan)<input type="month" name="bulan" value="<%= per.key %>"></label><% } %>
 <% if (v.year) { %><label>Tahun<input type="number" name="tahun" value="<%= year %>"></label><% } %>
 <% if (v.site && me.role !== 'danru') { %><label>Lokasi<select name="site"><option value="">Semua</option><% sites.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></label><% } %>
-<button class="btn primary">Tampilkan</button> <button class="btn" name="format" value="xlsx">Excel</button></form><% }) %></div>
+<button class="btn primary">Tampilkan</button> <button class="btn" name="format" value="xlsx">Excel</button> <button class="btn" name="format" value="pdf">PDF</button></form><% }) %></div>
 <%- include('../partials/foot') %>

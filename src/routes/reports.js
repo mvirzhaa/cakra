@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const ExcelJS = require('exceljs');
+const ExcelJS = require('exceljs'), B = require('../brand'), { tablePdf } = require('../pdfTable');
 const db = require('../db'), U = require('../util'), S = require('../settings');
 const { role, scopeSite, siteSql } = require('../auth');
 router.use((req, res, next) => (req.me ? next() : res.redirect('/login')));
@@ -117,14 +117,20 @@ router.get('/laporan/:kind', async (req, res) => {
   const sc = scopeSite(req.me), qs = Number(req.query.site) || null;
   const site = sc ? (qs && sc.includes(qs) ? [qs] : sc) : (qs ? [qs] : null);
   const rep = await builders[req.params.kind](req.query, site);
+  const total = rep.totals.length ? rep.columns.map((c, i) => (rep.totals.includes(c[0]) ? rep.rows.reduce((a, r) => a + (Number(r[c[0]]) || 0), 0) : i === 0 ? 'TOTAL' : '')) : null;
+  if (req.query.format === 'pdf') {
+    const rows = rep.rows.map((r, i) => [String(i + 1), ...rep.columns.map(c => String(show(c, cellVal(c, r)) ?? ''))]);
+    const footer = total ? [['', ...rep.columns.map((c, i) => (typeof total[i] === 'number' ? String(show(c, total[i])) : String(total[i])))]] : [];
+    return tablePdf(res, await S.all(), { title: rep.title, subtitle: rep.sub, columns: ['No', ...rep.columns.map(c => c[1])], rows, footer, filename: `laporan-${req.params.kind}.pdf` });
+  }
   if (req.query.format === 'xlsx') {
-    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(rep.title.slice(0, 31));
-    ws.addRow([rep.title]).font = { bold: true, size: 13 }; ws.addRow([rep.sub]); ws.addRow([]);
-    const h = ws.addRow(rep.columns.map(c => c[1])); h.font = { bold: true }; h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6EDF4' } }; });
-    rep.rows.forEach(r => ws.addRow(rep.columns.map(c => cellVal(c, r))));
-    if (rep.totals.length) ws.addRow(rep.columns.map((c, i) => (rep.totals.includes(c[0]) ? rep.rows.reduce((a, r) => a + (Number(r[c[0]]) || 0), 0) : i === 0 ? 'TOTAL' : ''))).font = { bold: true };
-    rep.columns.forEach((c, i) => { const col = ws.getColumn(i + 1); col.width = Math.max(12, c[1].length + 3); if (c[2]?.fmt) col.numFmt = '#,##0'; if (['nik', 'tk', 'ks'].includes(c[0])) col.numFmt = '@'; });
-    ws.getColumn(2).width = 28;
+    const set = await S.all(), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(rep.title.slice(0, 31));
+    ws.addRow(['No', ...rep.columns.map(c => c[1])]);
+    rep.rows.forEach((r, i) => ws.addRow([i + 1, ...rep.columns.map(c => cellVal(c, r))]));
+    if (total) ws.addRow(['', ...total]);
+    rep.columns.forEach((c, i) => { const col = ws.getColumn(i + 2); col.width = Math.max(12, c[1].length + 3); if (c[2]?.fmt) col.numFmt = '#,##0'; if (['nik', 'tk', 'ks'].includes(c[0])) col.numFmt = '@'; });
+    ws.getColumn(1).width = 6; ws.getColumn(1).alignment = { horizontal: 'center' }; ws.getColumn(3).width = Math.max(ws.getColumn(3).width, 28);
+    B.decorateSheet(wb, ws, set, { title: rep.title, subtitle: `${rep.sub || ''}`, headerRow: 1, ncols: rep.columns.length + 1, landscape: rep.columns.length > 5, footerRows: total ? 1 : 0 });
     res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').set('Content-Disposition', `attachment; filename="laporan-${req.params.kind}.xlsx"`);
     await wb.xlsx.write(res); return res.end();
   }

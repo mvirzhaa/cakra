@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const ExcelJS = require('exceljs');
+const ExcelJS = require('exceljs'), B = require('../brand');
 const db = require('../db'), U = require('../util'), S = require('../settings'), P = require('../payroll');
 const { role, siteSql, scopeSite } = require('../auth');
 const { slipPdf } = require('../slip');
@@ -76,21 +76,23 @@ router.get('/gaji/:id(\\d+)/rekap.xlsx', async (req, res) => {
   const cols = [['nik', 'NIK', 13], ['full_name', 'Nama', 28], ['position', 'Jabatan', 18], ['site_name', 'Lokasi', 20], ['ptkp', 'PTKP', 7], ['base_salary', 'Gaji Pokok', 13], ['allow_position', 'Tunj. Jabatan', 12], ['allow_transport', 'Tunj. Transport', 12], ['allow_other', 'Tunj. Lain', 11],
     ['overtime_pay', 'Lembur/BKO', 12], ['other_addition', 'Tambahan Lain', 12], ['absent_days', 'Hari Absen', 9], ['absent_deduction', 'Pot. Absen', 12], ['jkk_jkm_er', 'JKK/JKM (PT)', 11], ['jp_er', 'JP (PT)', 10], ['ks_er', 'BPJS Kes (PT)', 11], ['gross', 'Penghasilan Bruto', 14],
     ['position_cost', 'Biaya Jabatan', 12], ['jht_ee', 'JHT 2%', 10], ['jp_ee', 'JP 1%', 10], ['ks_ee', 'BPJS Kes 1%', 11], ['tax_rate', 'Tarif TER', 8], ['pph21', 'PPh 21', 10], ['loan_deduction', 'Pinjaman', 11], ['other_deduction', 'Pot. Lain', 11], ['take_home', 'Gaji Diterima', 14]];
-  ws.columns = cols.map(([key, header, width]) => ({ key, header, width })); ws.getRow(1).font = { bold: true }; ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 1 }];
+  ws.columns = cols.map(([key, header, width]) => ({ key, header, width }));
   items.forEach(i => ws.addRow(i));
   const t = {}; cols.slice(5).forEach(([k]) => { if (!['absent_days', 'tax_rate'].includes(k)) t[k] = sum(items, k); }); t.full_name = 'TOTAL';
   const tr = ws.addRow(t); tr.font = { bold: true };
   cols.forEach(([k], ci) => { if (ci >= 5 && k !== 'tax_rate' && k !== 'absent_days') ws.getColumn(k).numFmt = '#,##0'; }); ws.getColumn('nik').numFmt = '@';
+  B.decorateSheet(wb, ws, await S.all(), { title: `Rekap Gaji ${U.MONTHS[p.month - 1]} ${p.year}`, subtitle: `Periode ${U.dmy(p.start_date)} s.d. ${U.dmy(p.end_date)}`, headerRow: 1, ncols: cols.length, landscape: true, freezeCols: 2, footerRows: 1 });
   await sendXlsx(res, wb, `gaji-${p.year}-${String(p.month).padStart(2, '0')}.xlsx`);
 });
 router.get('/gaji/:id(\\d+)/transfer.xlsx', async (req, res) => {
   const { p, items } = await load(req.params.id, req.me); if (!p) return res.redirect('/admin/gaji');
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Transfer');
   ws.columns = [{ header: 'NO', key: 'no', width: 5 }, { header: 'NIK', key: 'nik', width: 14 }, { header: 'NAMA', key: 'name', width: 30 }, { header: 'NOMOR REKENING', key: 'rek', width: 20 }, { header: 'JUMLAH', key: 'amt', width: 16 }, { header: 'KETERANGAN', key: 'ket', width: 30 }];
-  ws.getRow(1).font = { bold: true }; let no = 0, total = 0;
+  let no = 0, total = 0;
   items.filter(i => i.take_home > 0).forEach(i => { ws.addRow({ no: ++no, nik: i.nik, name: i.full_name, rek: i.bank_account || '(belum ada rekening)', amt: i.take_home, ket: `Gaji ${U.MONTHS[p.month - 1]} ${p.year}` }); total += i.take_home; });
   ws.addRow({ name: 'TOTAL', amt: total }).font = { bold: true };
   ws.getColumn('amt').numFmt = '#,##0'; ws.getColumn('rek').numFmt = '@'; ws.getColumn('nik').numFmt = '@';
+  B.decorateSheet(wb, ws, await S.all(), { title: `Daftar Transfer Gaji ${U.MONTHS[p.month - 1]} ${p.year}`, subtitle: `Periode ${U.dmy(p.start_date)} s.d. ${U.dmy(p.end_date)}`, headerRow: 1, ncols: 5, landscape: false, footerRows: 1 });
   await sendXlsx(res, wb, `transfer-gaji-${p.year}-${String(p.month).padStart(2, '0')}.xlsx`);
 });
 module.exports = router;

@@ -1,11 +1,10 @@
 const PDFDocument = require('pdfkit');
-const U = require('./util');
+const U = require('./util'), B = require('./brand');
 function slipPdf(res, it, p, set) {
   const doc = new PDFDocument({ size: 'A5', margin: 30 });
   doc.pipe(res);
-  doc.fontSize(13).font('Helvetica-Bold').text(set.company_name, { align: 'center' });
-  doc.fontSize(8).font('Helvetica').text(set.company_address, { align: 'center' });
-  doc.moveDown(0.5).fontSize(11).font('Helvetica-Bold').text(`SLIP GAJI - ${U.MONTHS[p.month - 1].toUpperCase()} ${p.year}`, { align: 'center' });
+  B.pdfHeader(doc, set, { left: 30, right: 30, top: 26 });
+  doc.moveDown(0.2).fontSize(11).font('Helvetica-Bold').text(`SLIP GAJI - ${U.MONTHS[p.month - 1].toUpperCase()} ${p.year}`, { align: 'center' });
   doc.fontSize(8).font('Helvetica').text(`Periode ${U.dmy(p.start_date)} s.d. ${U.dmy(p.end_date)}`, { align: 'center' }).moveDown(0.6);
   const info = [['Nama', it.full_name], ['NIK', it.nik], ['Jabatan', it.position], ['Penempatan', it.site_name], ['PTKP', it.ptkp]];
   info.forEach(([k, v]) => doc.text(`${k.padEnd(12)}: ${v || '-'}`));
